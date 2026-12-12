@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:            # на кожен PR
+  push:
+    branches: [main]       # і на кожен push у main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5          # завантажити код репозиторію
+      - uses: actions/setup-python@v6      # встановити Python
+        with:
+          python-version: "3.12"
+          cache: pip                       # кешувати завантажені пакети
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: python -m pytest -q
+

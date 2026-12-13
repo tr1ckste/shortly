@@ -21,4 +21,17 @@ jobs:
         run: ruff check .
       - name: Test
         run: python -m pytest -q
+  build:
+    needs: test                              # лише після зелених тестів
+    if: github.event_name == 'push'          # лише на push у main, не на PR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build image
+        run: docker build -t shortly-api:${{ github.sha }} .
+      - name: Smoke test
+        run: |
+          docker run -d --name api -p 8000:8000 shortly-api:${{ github.sha }}
+          sleep 3
+          curl -fsS http://localhost:8000/healthz
 
